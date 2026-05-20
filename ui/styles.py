@@ -27,7 +27,6 @@ QGroupBox QLabel {
     color: #FFFFFF;
 }
 
-/* GİRİŞ ALANLARI */
 QLineEdit, QComboBox, QSpinBox { 
     background: #1A1A1A; 
     border: 1px solid #444; 
@@ -40,7 +39,6 @@ QLineEdit:focus, QComboBox:focus {
     border: 1px solid #A52A2A; 
 }
 
-/* QCOMBOBOX AÇILIR LİSTE HATASI ÇÖZÜMÜ */
 QComboBox QAbstractItemView {
     background-color: #1A1A1A;
     color: #FFFFFF;
