@@ -1,0 +1,4 @@
+```text
+PySide6
+reportlab
+Pillow
