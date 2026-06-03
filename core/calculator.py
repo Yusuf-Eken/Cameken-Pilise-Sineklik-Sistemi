@@ -37,7 +37,11 @@ class CalcService:
         adet = int(adet_raw)
 
         tepe_adedi = (en / 2) + 2 if en > 0 else 0
-        ip_boyu_toplam = boy * 3.5
+        
+        if "Duble" in sys_type:
+            ip_boyu_toplam = boy + (en * 4)
+        else:
+            ip_boyu_toplam = boy * 3.5
 
         en_yuvarlanmis = math.ceil(en / 10) * 10
         boy_yuvarlanmis = math.ceil(boy / 10) * 10
