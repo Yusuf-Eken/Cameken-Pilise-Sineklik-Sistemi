@@ -103,7 +103,17 @@ class CalcService:
 
         res = {}
 
-        if "Dikey" in sys_type or "Kapı Tekli" in sys_type:
+        if "Kapı Tekli" in sys_type:
+            res = {
+                "tul_boyu": en - 4.5,
+                "yatay_profil": en - 7.8,
+                "dikey_profil": boy - 3.5,
+                "kanat_profil": boy - 8.5,
+                "kanat_adet": 1,
+                "ip_adet": 2
+            }
+
+        elif "Dikey" in sys_type:
             res = {
                 "tul_boyu": en - 4.5,
                 "yatay_profil": en - 7.8,
