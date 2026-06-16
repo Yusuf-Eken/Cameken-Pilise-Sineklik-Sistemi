@@ -51,6 +51,7 @@ class MainWindow(QMainWindow):
         self.setup_ui()
 
     def keyPressEvent(self, event):
+        """ F11 ile Tam Ekran / ESC ile Görev Çubuğu Görünür Maximized Mod """
         if event.key() == Qt.Key_F11:
             if self.isFullScreen():
                 self.showMaximized()
@@ -67,6 +68,7 @@ class MainWindow(QMainWindow):
         main_lay.setContentsMargins(0, 0, 0, 0)
         main_lay.setSpacing(0)
 
+        # SIDEBAR (SOL MENÜ)
         sidebar = QWidget()
         sidebar.setFixedWidth(260)
         sidebar.setObjectName("Sidebar")
@@ -96,6 +98,7 @@ class MainWindow(QMainWindow):
 
         main_lay.addWidget(sidebar)
 
+        # PAGES
         self.pages = QStackedWidget()
         self.pages.addWidget(self.init_calc_page())
         self.pages.addWidget(self.init_archive_page())
@@ -109,6 +112,7 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(30, 30, 30, 30)
 
+        # 1. BÖLÜM: MÜŞTERİ BİLGİLERİ
         info_grp = QGroupBox("MÜŞTERİ BİLGİLERİ")
         info_lay = QHBoxLayout(info_grp)
 
@@ -128,66 +132,60 @@ class MainWindow(QMainWindow):
         content = QHBoxLayout()
         left = QVBoxLayout()
 
+        # 2. BÖLÜM: TEKNİK HESAPLAMA (Girişler ve Ölçü Kartları)
         calc_grp = QGroupBox("TEKNİK HESAPLAMA")
         calc_lay = QVBoxLayout(calc_grp)
 
         grid_in = QGridLayout()
-
         self.cb_type = QComboBox()
         self.cb_type.addItems([
             "Dikey", "Yatay", "Pencere Duble", "Kapı Tekli",
             "Kapı Duble", "İnce Dikey", "İnce Yatay", "İnce Duble"
         ])
 
-        self.in_en = QLineEdit()
-        self.in_en.setPlaceholderText("En (cm)")
-
-        self.in_boy = QLineEdit()
-        self.in_boy.setPlaceholderText("Boy (cm)")
-
-        self.in_adet = QSpinBox()
-        self.in_adet.setRange(1, 999)
-
+        self.in_en = QLineEdit(); self.in_en.setPlaceholderText("En (cm)")
+        self.in_boy = QLineEdit(); self.in_boy.setPlaceholderText("Boy (cm)")
+        self.in_adet = QSpinBox(); self.in_adet.setRange(1, 999)
         self.chk_renk = QCheckBox("Renkli Profil (+30 TL)")
 
         grid_in.addWidget(QLabel("Sistem:"), 0, 0)
         grid_in.addWidget(self.cb_type, 0, 1)
-
         grid_in.addWidget(QLabel("Ölçü (En x Boy):"), 1, 0)
         grid_in.addWidget(self.in_en, 1, 1)
         grid_in.addWidget(self.in_boy, 1, 2)
-
         grid_in.addWidget(QLabel("Adet / Renk:"), 2, 0)
         grid_in.addWidget(self.in_adet, 2, 1)
         grid_in.addWidget(self.chk_renk, 2, 2)
 
         calc_lay.addLayout(grid_in)
 
+        # Teknik Ölçü Kartları
         self.card_tepe = ModernResultCard("Tül Tepe Adedi")
         self.cards = {k: ModernResultCard(k.replace("_", " ")) for k in
                       ["tul_boyu", "ip_boyu", "yatay_profil", "dikey_profil", "kanat_profil"]}
 
         card_grid = QGridLayout()
         card_grid.addWidget(self.card_tepe, 0, 0)
-
         for i, (k, c) in enumerate(self.cards.items()):
             card_grid.addWidget(c, (i + 1) // 3, (i + 1) % 3)
 
         calc_lay.addLayout(card_grid)
         left.addWidget(calc_grp)
 
+        # 3. BÖLÜM: FİYAT ÖZETİ (ÖLÇÜLERİN DIŞINDA, AYRI BİR GRUP)
         price_grp = QGroupBox("FİYAT ÖZETİ")
         price_lay = QHBoxLayout(price_grp)
 
         self.card_price = ModernResultCard("Birim Fiyat")
-        self.card_total = ModernResultCard("Toplam Fiyat")
-        self.card_total.setStyleSheet("background-color: #1B5E20; border: 1px solid #FFF;")
+        self.card_total = ModernResultCard("Satır Toplamı")
+        self.card_total.setStyleSheet("background-color: #1B5E20; border: 1px solid #FFF; border-radius: 12px;")
 
         price_lay.addWidget(self.card_price)
         price_lay.addWidget(self.card_total)
 
         left.addWidget(price_grp)
 
+        # LİSTEYE EKLE BUTONU (Fiyat Özetinin Altında)
         self.btn_add = QPushButton("📥 LİSTEYE EKLE")
         self.btn_add.setObjectName("ActionBtn")
         self.btn_add.clicked.connect(self.add_to_basket)
@@ -195,6 +193,7 @@ class MainWindow(QMainWindow):
         left.addWidget(self.btn_add)
         left.addStretch()
 
+        # SAĞ PANEL: SİPARİŞ ÖZETİ TABLOSU
         right = QVBoxLayout()
         right.addWidget(QLabel("SİPARİŞ ÖZETİ"))
 
@@ -202,12 +201,10 @@ class MainWindow(QMainWindow):
         self.table.setColumnCount(5)
         self.table.setHorizontalHeaderLabels(["Tip", "Ölçü", "Adet", "Tutar", "İşlem"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-
         right.addWidget(self.table)
 
         self.lbl_grand_total = QLabel("GENEL TOPLAM: 0.00 TL")
         self.lbl_grand_total.setStyleSheet("font-size: 18px; font-weight: bold; color: #1B5E20; background: white; padding: 10px; border-radius: 5px;")
-
         right.addWidget(self.lbl_grand_total)
 
         self.btn_finish = QPushButton("📄 SİPARİŞİ TAMAMLA VE PDF ÇIKART")
@@ -222,6 +219,7 @@ class MainWindow(QMainWindow):
 
         lay.addLayout(content)
 
+        # Sinyal Bağlantıları
         self.in_en.textChanged.connect(self.live_calc)
         self.in_boy.textChanged.connect(self.live_calc)
         self.cb_type.currentIndexChanged.connect(self.live_calc)
@@ -261,9 +259,12 @@ class MainWindow(QMainWindow):
 
         for k, card in self.cards.items():
             unit = "cm"
+            warning = ""
             if k == "ip_boyu":
                 unit = f"cm ({res['ip_adet']} Adet)"
-            card.update_data(res[k], unit)
+                warning = "Formül kesinleşmedi - Gelecek güncellemede düzelecektir."
+            
+            card.update_data(res[k], unit, warning)
 
     def add_to_basket(self):
         if not self.in_en.text() or not self.in_boy.text():

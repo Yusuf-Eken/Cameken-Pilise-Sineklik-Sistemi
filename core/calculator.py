@@ -105,9 +105,9 @@ class CalcService:
 
         if "Kapı Tekli" in sys_type:
             res = {
-                "tul_boyu": en - 4.5,
-                "yatay_profil": en - 7.8,
-                "dikey_profil": boy - 3.5,
+                "tul_boyu": boy - 4.5,
+                "yatay_profil": en - 4.0,
+                "dikey_profil": boy - 7.8,
                 "kanat_profil": boy - 8.5,
                 "kanat_adet": 1,
                 "ip_adet": 2

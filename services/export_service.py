@@ -8,27 +8,32 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from core.calculator import resource_path
 
-# Türkçe Font Kaydı
+# --- TÜRKÇE FONT KAYDI VE AYARI ---
 FONT_REG = "Arial-Turkish"
 FONT_BOLD = "Arial-Turkish-Bold"
 try:
+    # Windows sistemindeki Arial fontlarını kullanarak Türkçe karakter desteği sağlarız
     pdfmetrics.registerFont(TTFont(FONT_REG, "C:\\Windows\\Fonts\\arial.ttf"))
     pdfmetrics.registerFont(TTFont(FONT_BOLD, "C:\\Windows\\Fonts\\arialbd.ttf"))
 except:
+    # Fontlar bulunamazsa standart fontlara döner (Karakter sorunu oluşabilir)
     FONT_REG = "Helvetica"
     FONT_BOLD = "Helvetica-Bold"
 
 class ExportService:
     @staticmethod
     def generate_pdf(customer, date, basket):
+        # PDF KAYIT YOLU AYARI (Kullanıcın Belgelerim Klasörü)
         documents_path = os.path.join(os.path.expanduser("~"), "Documents", "Cameken_Uretim_Formlari")
         
+        # Klasör yoksa oluştur, yetki hatası olursa Masaüstüne yönlendir
         if not os.path.exists(documents_path):
             try:
                 os.makedirs(documents_path)
             except:
                 documents_path = os.path.join(os.path.expanduser("~"), "Desktop")
 
+        # Dosya adını güvenli hale getir
         safe_name = "".join([c for c in (customer or "Genel") if c.isalnum() or c in (' ')])
         timestamp = datetime.now().strftime('%H%M%S')
         file_name = f"Uretim_Formu_{safe_name.replace(' ', '_')}_{timestamp}.pdf"
@@ -38,12 +43,14 @@ class ExportService:
         c = canvas.Canvas(full_path, pagesize=A4)
         w, h = A4
 
+        # --- 1. KURUMSAL HEADER (LOGO SOL ÜST - BAŞLIKLAR SAĞ ÜST) ---
         logo_path = resource_path("assets/logo.jpg")
         if os.path.exists(logo_path):
-            try: c.drawImage(logo_path, 40, h - 95, width=110, preserveAspectRatio=True)
-            except: pass
+            try: 
+                c.drawImage(logo_path, 40, h - 95, width=110, preserveAspectRatio=True)
+            except: 
+                pass
         
-        # 2. HEADER - BAŞLIKLAR (SAĞ ÜST)
         c.setFont(FONT_BOLD, 20)
         c.setFillColor(colors.HexColor("#A52A2A"))
         c.drawRightString(w - 40, h - 55, "CAMEKEN YAPI SİSTEMLERİ")
@@ -52,16 +59,20 @@ class ExportService:
         c.setFillColor(colors.HexColor("#333333"))
         c.drawRightString(w - 40, h - 75, "PİLİSE SİNEKLİK ÜRETİM VE KESİM TALİMAT FORMU")
 
+        # Kurumsal Kırmızı Çizgi
         c.setStrokeColor(colors.HexColor("#A52A2A"))
         c.setLineWidth(2)
         c.line(40, h - 105, w - 40, h - 105)
 
+        # --- 2. MÜŞTERİ VE TARİH BİLGİLERİ ---
         c.setFont(FONT_BOLD, 10)
         c.setFillColor(colors.black)
         c.drawString(40, h - 125, f"MÜŞTERİ / FİRMA: {customer.upper() if customer else 'GENEL SİPARİŞ'}")
         c.drawRightString(w - 40, h - 125, f"TARİH: {date if date else datetime.now().strftime('%d.%m.%Y')}")
 
-        table_data = [["SİSTEM TİPİ", "ADET", "DIŞ ÖLÇÜ", "TÜL B./TEPE", "İP BOYU", "YATAY P.", "DİKEY P.", "KANAT P.", "TUTAR"]]
+        # --- 3. ÜRETİM VE KESİM TABLOSU ---
+        # Sütun başlıkları (Kısaltmalar tamamen kaldırıldı)
+        table_data = [["SİSTEM TİPİ", "ADET", "DIŞ ÖLÇÜ", "TÜL BOYU / TEPE", "İP BOYU", "YATAY PROFİL", "DİKEY PROFİL", "KANAT PROFİLİ", "TUTAR"]]
         
         grand_total = 0.0
         for item in basket:
@@ -79,15 +90,16 @@ class ExportService:
             ]
             table_data.append(row)
 
-        table = Table(table_data, colWidths=[70, 25, 65, 65, 65, 65, 65, 65, 60])
+        # Tablo tasarımı ve sütun genişlikleri (A4 genişliğine sığacak şekilde ayarlandı)
+        table = Table(table_data, colWidths=[70, 30, 65, 65, 65, 65, 65, 65, 60])
         style = TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor("#A52A2A")),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
-            ('ALIGN', (0,0), (-1,-1), 'CENTER'),
-            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-            ('FONTNAME', (0,0), (-1,-1), FONT_REG),
-            ('FONTSIZE', (0,0), (-1,0), 7),
-            ('FONTSIZE', (0,1), (-1,-1), 6.5),
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor("#A52A2A")), # Başlık arka planı
+            ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),           # Başlık yazı rengi
+            ('ALIGN', (0,0), (-1,-1), 'CENTER'),                       # Tüm tabloyu ortala
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),                     # Hücre içi dikey ortalama
+            ('FONTNAME', (0,0), (-1,-1), FONT_REG),                    # Türkçe font kullanımı
+            ('FONTSIZE', (0,0), (-1,0), 7.5),                          # Başlık yazı boyutu
+            ('FONTSIZE', (0,1), (-1,-1), 7),
             ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
             ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.whitesmoke, colors.white]),
             ('BOTTOMPADDING', (0,0), (-1,-1), 8),
