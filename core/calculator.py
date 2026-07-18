@@ -39,9 +39,9 @@ class CalcService:
         tepe_adedi = (en / 2) + 2 if en > 0 else 0
         
         if "Duble" in sys_type:
-            ip_boyu_toplam = boy + (en * 4)
-        else:
             ip_boyu_toplam = boy * 3.5
+        else:
+            ip_boyu_toplam = boy + (en * 4)
 
         en_yuvarlanmis = math.ceil(en / 10) * 10
         boy_yuvarlanmis = math.ceil(boy / 10) * 10
@@ -49,7 +49,7 @@ class CalcService:
         fiyat = 0.0
 
         if sys_type == "Kapı Duble":
-            base_en, base_boy, base_fiyat = 80, 210, 2200
+            base_en, base_boy, base_fiyat = 80, 210, 2400
 
             en_fark = max(0, en_yuvarlanmis - base_en)
             boy_fark = max(0, boy_yuvarlanmis - base_boy)
@@ -61,7 +61,7 @@ class CalcService:
             )
 
         elif sys_type == "Kapı Tekli":
-            base_en, base_boy, base_fiyat = 80, 210, 1100
+            base_en, base_boy, base_fiyat = 80, 210, 1250
 
             en_fark = max(0, en_yuvarlanmis - base_en)
             boy_fark = max(0, boy_yuvarlanmis - base_boy)
@@ -73,7 +73,7 @@ class CalcService:
             )
 
         elif sys_type in ["Pencere Duble", "İnce Duble"]:
-            base_en, base_boy, base_fiyat = 60, 120, 1600
+            base_en, base_boy, base_fiyat = 60, 120, 1800
 
             en_fark = max(0, en_yuvarlanmis - base_en)
             boy_fark = max(0, boy_yuvarlanmis - base_boy)
@@ -85,7 +85,7 @@ class CalcService:
             )
 
         else:
-            base_en, base_boy, base_fiyat = 60, 120, 800
+            base_en, base_boy, base_fiyat = 60, 120, 900
 
             en_fark = max(0, en_yuvarlanmis - base_en)
             boy_fark = max(0, boy_yuvarlanmis - base_boy)
